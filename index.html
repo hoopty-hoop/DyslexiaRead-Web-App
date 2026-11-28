@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DyslexiaRead — Accessible Text Formatter</title>
+  <title>DyslexiaRead — Student Reading Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -20,6 +20,8 @@
       --accent-soft: #E8F0ED;
       --border: #E2E0D8;
       --focus-ring: rgba(43, 91, 78, 0.25);
+      --ruler-bg: rgba(43, 91, 78, 0.08);
+      --ruler-border: rgba(43, 91, 78, 0.35);
       --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-read: 'Atkinson Hyperlegible', Verdana, sans-serif;
     }
@@ -31,6 +33,8 @@
       --text-primary: #2C241B;
       --text-secondary: #635544;
       --border: #DFD3BE;
+      --ruler-bg: rgba(140, 98, 57, 0.09);
+      --ruler-border: rgba(140, 98, 57, 0.35);
     }
 
     [data-theme="dark"] {
@@ -43,6 +47,8 @@
       --accent-hover: #7FC4B0;
       --accent-soft: #243630;
       --border: #313633;
+      --ruler-bg: rgba(104, 176, 155, 0.12);
+      --ruler-border: rgba(104, 176, 155, 0.4);
     }
 
     * {
@@ -57,27 +63,42 @@
       font-family: var(--font-ui);
       line-height: 1.6;
       transition: background-color 0.2s ease, color 0.2s ease;
-      padding-bottom: 4rem;
+      padding-bottom: 5rem;
+    }
+
+    /* Reading Ruler */
+    #readingRuler {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: var(--ruler-bg);
+      border-top: 1px solid var(--ruler-border);
+      border-bottom: 1px solid var(--ruler-border);
+      pointer-events: none;
+      z-index: 999;
+      display: none;
+      transform: translateY(-50%);
     }
 
     /* Header */
     header {
       background-color: var(--bg-surface);
       border-bottom: 1px solid var(--border);
-      padding: 1rem 1.5rem;
+      padding: 0.9rem 1.5rem;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
 
     .header-inner {
-      max-width: 1100px;
+      max-width: 1180px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 0.75rem;
     }
 
     .brand {
@@ -85,7 +106,7 @@
       align-items: center;
       gap: 0.65rem;
       font-weight: 600;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       letter-spacing: -0.01em;
     }
 
@@ -99,7 +120,7 @@
       place-items: center;
       font-family: var(--font-read);
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
 
     /* Reading Toolbar */
@@ -107,7 +128,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.5rem;
     }
 
     .control-group {
@@ -124,12 +145,13 @@
       border: none;
       color: var(--text-secondary);
       font-family: var(--font-ui);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 500;
-      padding: 0.35rem 0.65rem;
+      padding: 0.35rem 0.6rem;
       border-radius: 6px;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
     .control-btn:hover {
@@ -142,18 +164,43 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
 
+    .toggle-pill {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.42rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-pill:hover {
+      color: var(--text-primary);
+      border-color: var(--text-secondary);
+    }
+
+    .toggle-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
     /* Main Workspace */
     main {
-      max-width: 1100px;
-      margin: 2rem auto 0;
+      max-width: 1180px;
+      margin: 1.75rem auto 0;
       padding: 0 1.5rem;
       display: grid;
-      grid-template-columns: 1fr 1.25fr;
-      gap: 2rem;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 1.75rem;
       align-items: start;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 920px) {
       main {
         grid-template-columns: 1fr;
       }
@@ -163,27 +210,34 @@
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1.5rem;
+      padding: 1.4rem;
     }
 
     .panel-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem;
       margin-bottom: 1rem;
     }
 
     .panel-title {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--text-secondary);
     }
 
+    .input-tools {
+      display: flex;
+      gap: 0.4rem;
+    }
+
     textarea {
       width: 100%;
-      min-height: 340px;
+      min-height: 320px;
       background: var(--bg-card);
       color: var(--text-primary);
       border: 1px solid var(--border);
@@ -243,6 +297,32 @@
       border-color: var(--text-secondary);
     }
 
+    /* Audio & Focus Sub-bar */
+    .reader-subbar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .read-stats {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
     /* Output Area */
     .reader-output {
       font-family: var(--font-read);
@@ -265,36 +345,83 @@
       background: var(--accent-soft);
       border-left: 4px solid var(--accent);
       border-radius: 0 8px 8px 0;
-      padding: 1.25rem 1.4rem;
-      margin-bottom: 2rem;
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1.25rem;
     }
 
     .big-picture-label {
       font-family: var(--font-ui);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--accent);
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.35rem;
       display: block;
     }
 
+    /* Key Vocabulary Chips */
+    .vocab-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1.15rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .vocab-label {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 0.55rem;
+      display: block;
+    }
+
+    .vocab-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .vocab-chip {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.85em;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .vocab-chip:hover {
+      border-color: var(--accent);
+    }
+
+    /* Reading Chunks */
     .chunk-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 1.25rem 1.4rem;
-      margin-bottom: 1.15rem;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      padding: 1.2rem 1.35rem;
+      margin-bottom: 1rem;
+      transition: border-color 0.15s ease;
     }
 
     .chunk-card:hover {
       border-color: var(--accent);
     }
 
+    .chunk-card.speaking {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+
     .chunk-card p {
-      margin-bottom: 0.85rem;
+      margin-bottom: 0.8rem;
     }
 
     .chunk-card p:last-child {
@@ -307,7 +434,7 @@
     }
 
     .chunk-card li {
-      margin-bottom: 0.65rem;
+      margin-bottom: 0.6rem;
     }
 
     .chunk-card li:last-child {
@@ -317,6 +444,23 @@
     .anchor-word {
       font-weight: 700;
       color: var(--text-primary);
+    }
+
+    /* Step-by-Step Focus Nav */
+    .focus-nav {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .focus-counter {
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
     }
 
     .copy-toast {
@@ -333,6 +477,9 @@
   </style>
 </head>
 <body>
+
+  <!-- Reading Ruler Overlay -->
+  <div id="readingRuler" aria-hidden="true"></div>
 
   <header>
     <div class="header-inner">
@@ -359,8 +506,13 @@
         <!-- Spacing -->
         <div class="control-group" role="group" aria-label="Line Spacing">
           <button class="control-btn active" data-space="normal">Standard</button>
-          <button class="control-btn" data-space="wide">Wide Spacing</button>
+          <button class="control-btn" data-space="wide">Wide</button>
         </div>
+
+        <!-- Student Aid Toggles -->
+        <button class="toggle-pill" id="rulerToggle" title="Highlight the line your cursor is on">Line Ruler</button>
+        <button class="toggle-pill" id="syllableToggle" title="Break long words into syllables">Syllables</button>
+        <button class="toggle-pill" id="focusToggle" title="Read one block at a time">Step-by-Step</button>
       </div>
     </div>
   </header>
@@ -369,11 +521,15 @@
     <!-- Input Column -->
     <section class="panel">
       <div class="panel-header">
-        <h2 class="panel-title">Source Text</h2>
-        <button class="control-btn" id="sampleBtn">Load Sample Text</button>
+        <h2 class="panel-title">Homework / Article</h2>
+        <div class="input-tools">
+          <label class="control-btn" for="fileUpload" style="cursor:pointer;">Upload .txt</label>
+          <input type="file" id="fileUpload" accept=".txt" style="display:none;">
+          <button class="control-btn" id="sampleBtn">Sample</button>
+        </div>
       </div>
       
-      <textarea id="inputText" placeholder="Paste a dense article, textbook passage, or assignment here..."></textarea>
+      <textarea id="inputText" placeholder="Paste a textbook chapter, story, or assignment here..."></textarea>
       
       <div class="action-row">
         <button class="btn-primary" id="formatBtn">Reformat for Readability</button>
@@ -384,17 +540,38 @@
     <!-- Output Column -->
     <section class="panel">
       <div class="panel-header">
-        <h2 class="panel-title">Formatted View</h2>
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
-          <span class="copy-toast" id="copyToast">Copied to clipboard</span>
-          <button class="control-btn" id="copyBtn" style="display: none;">Copy Text</button>
+        <h2 class="panel-title">Student Reading View</h2>
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <span class="copy-toast" id="copyToast">Copied</span>
+          <button class="control-btn" id="copyBtn" style="display: none;">Copy Clean Text</button>
         </div>
+      </div>
+
+      <!-- Audio & Reading Time Subbar -->
+      <div class="reader-subbar" id="readerSubbar">
+        <div class="audio-controls">
+          <button class="control-btn active" id="speakBtn">Listen</button>
+          <button class="control-btn" id="stopSpeakBtn" style="display:none;">Stop</button>
+          <select id="speechRate" aria-label="Reading Speed" class="control-btn" style="border: 1px solid var(--border);">
+            <option value="0.8">0.8x Slow</option>
+            <option value="0.95" selected>1.0x Normal</option>
+            <option value="1.15">1.15x Fast</option>
+          </select>
+        </div>
+        <span class="read-stats" id="readStats">~1 min read</span>
       </div>
 
       <div id="outputContainer" class="reader-output">
         <div class="empty-state">
-          Your reformatted reading view will appear here—broken into short visual blocks with eye-guiding anchor words.
+          Paste your reading assignment on the left to break it into short visual blocks, preview tricky vocabulary, and listen aloud.
         </div>
+      </div>
+
+      <!-- Focus Mode Navigation -->
+      <div class="focus-nav" id="focusNav">
+        <button class="btn-secondary" id="prevChunkBtn">Previous</button>
+        <span class="focus-counter" id="focusCounter">Block 1 of 4</span>
+        <button class="btn-primary" id="nextChunkBtn" style="flex:0 1 auto; padding: 0.6rem 1.2rem;">Next Block</button>
       </div>
     </section>
   </main>
@@ -404,12 +581,47 @@
     const formatBtn = document.getElementById('formatBtn');
     const clearBtn = document.getElementById('clearBtn');
     const sampleBtn = document.getElementById('sampleBtn');
+    const fileUpload = document.getElementById('fileUpload');
     const copyBtn = document.getElementById('copyBtn');
     const copyToast = document.getElementById('copyToast');
     const outputContainer = document.getElementById('outputContainer');
+    const readerSubbar = document.getElementById('readerSubbar');
+    const readStats = document.getElementById('readStats');
 
-    // Sample dense text for testing
+    // Toggles & Controls
+    const rulerToggle = document.getElementById('rulerToggle');
+    const readingRuler = document.getElementById('readingRuler');
+    const syllableToggle = document.getElementById('syllableToggle');
+    const focusToggle = document.getElementById('focusToggle');
+    const focusNav = document.getElementById('focusNav');
+    const prevChunkBtn = document.getElementById('prevChunkBtn');
+    const nextChunkBtn = document.getElementById('nextChunkBtn');
+    const focusCounter = document.getElementById('focusCounter');
+
+    // Audio Controls
+    const speakBtn = document.getElementById('speakBtn');
+    const stopSpeakBtn = document.getElementById('stopSpeakBtn');
+    const speechRate = document.getElementById('speechRate');
+
+    // State
+    let showSyllables = false;
+    let focusMode = false;
+    let currentFocusIndex = 0;
+    let lastRawText = '';
+
     const SAMPLE_TEXT = `Photosynthesis is a vital biological process used by plants, algae, and certain bacteria to convert light energy, usually from the sun, into chemical energy that can later be released to fuel the organisms' activities. This chemical energy is stored in carbohydrate molecules, such as sugars and starches, which are synthesized from carbon dioxide and water. In most cases, oxygen is also released as a waste product that is essential for aerobic life on Earth. During the light-dependent reactions, chlorophyll absorbs energy from sunlight and converts it into chemical energy in the form of electron carrier molecules like ATP and NADPH. Subsequently, in the Calvin cycle, these energy carriers are used to capture and reduce carbon dioxide into glucose, allowing the plant to grow and sustain ecosystems worldwide.`;
+
+    // Upload .txt file
+    fileUpload.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        inputText.value = event.target.result;
+        processText();
+      };
+      reader.readAsText(file);
+    });
 
     sampleBtn.addEventListener('click', () => {
       inputText.value = SAMPLE_TEXT;
@@ -417,69 +629,175 @@
     });
 
     clearBtn.addEventListener('click', () => {
+      stopSpeech();
       inputText.value = '';
+      lastRawText = '';
       copyBtn.style.display = 'none';
-      outputContainer.innerHTML = `<div class="empty-state">Your reformatted reading view will appear here—broken into short visual blocks with eye-guiding anchor words.</div>`;
+      readerSubbar.style.display = 'none';
+      focusNav.style.display = 'none';
+      outputContainer.innerHTML = `<div class="empty-state">Paste your reading assignment on the left to break it into short visual blocks, preview tricky vocabulary, and listen aloud.</div>`;
     });
 
-    formatBtn.addEventListener('click', processText);
+    formatBtn.addEventListener('click', () => {
+      currentFocusIndex = 0;
+      processText();
+    });
+
+    // Reading Ruler tracking
+    rulerToggle.addEventListener('click', () => {
+      const active = rulerToggle.classList.toggle('active');
+      readingRuler.style.display = active ? 'block' : 'none';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (rulerToggle.classList.contains('active')) {
+        readingRuler.style.top = `${e.clientY}px`;
+      }
+    });
+
+    document.addEventListener('touchmove', (e) => {
+      if (rulerToggle.classList.contains('active') && e.touches[0]) {
+        readingRuler.style.top = `${e.touches[0].clientY}px`;
+      }
+    }, { passive: true });
+
+    // Syllable Toggle
+    syllableToggle.addEventListener('click', () => {
+      showSyllables = syllableToggle.classList.toggle('active');
+      if (lastRawText) processText();
+    });
+
+    // Focus Mode (Step-by-Step) Toggle
+    focusToggle.addEventListener('click', () => {
+      focusMode = focusToggle.classList.toggle('active');
+      currentFocusIndex = 0;
+      if (lastRawText) applyFocusView();
+    });
+
+    prevChunkBtn.addEventListener('click', () => {
+      if (currentFocusIndex > 0) {
+        currentFocusIndex--;
+        applyFocusView();
+      }
+    });
+
+    nextChunkBtn.addEventListener('click', () => {
+      const cards = outputContainer.querySelectorAll('.chunk-card');
+      if (currentFocusIndex < cards.length - 1) {
+        currentFocusIndex++;
+        applyFocusView();
+      }
+    });
+
+    function applyFocusView() {
+      const cards = outputContainer.querySelectorAll('.chunk-card');
+      if (!cards.length) return;
+
+      if (!focusMode) {
+        cards.forEach(c => c.style.display = 'block');
+        focusNav.style.display = 'none';
+        return;
+      }
+
+      cards.forEach((c, idx) => {
+        c.style.display = idx === currentFocusIndex ? 'block' : 'none';
+      });
+      focusNav.style.display = 'flex';
+      focusCounter.textContent = `Block ${currentFocusIndex + 1} of ${cards.length}`;
+      prevChunkBtn.disabled = currentFocusIndex === 0;
+      nextChunkBtn.disabled = currentFocusIndex === cards.length - 1;
+    }
+
+    // Syllable Splitter for longer words (7+ letters)
+    function syllabifyWord(word) {
+      if (word.length < 7) return word;
+      const syllableRegex = /[^aeiouy]*[aeiouy]+(?:[^aeiouy](?=[^aeiouy]))?/gi;
+      const parts = word.match(syllableRegex);
+      if (!parts || parts.length <= 1) return word;
+      return parts.join('·');
+    }
+
+    function formatWordDisplay(text) {
+      if (!showSyllables) return escapeHTML(text);
+      return text.split(/(\b[a-zA-Z]+\b)/g).map(token => {
+        if (/^[a-zA-Z]{7,}$/.test(token)) {
+          return escapeHTML(syllabifyWord(token));
+        }
+        return escapeHTML(token);
+      }).join('');
+    }
 
     // Split text safely into sentences
     function splitIntoSentences(text) {
       const cleaned = text.replace(/\s+/g, ' ').trim();
       if (!cleaned) return [];
-      // Match sentences ending with ., !, or ? while preserving abbreviations
       const matches = cleaned.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g);
       return matches ? matches.map(s => s.trim()).filter(Boolean) : [cleaned];
     }
 
-    // Bold the leading 1-3 anchor words at the start of a sentence to guide the eye
+    // Bold leading anchor words
     function applyAnchorBolding(sentence) {
       const words = sentence.split(' ');
       if (words.length <= 2) {
-        return `<strong class="anchor-word">${sentence}</strong>`;
+        return `<strong class="anchor-word">${formatWordDisplay(sentence)}</strong>`;
       }
-      // If first word is short (e.g., "In", "The", "During"), bold first 2-3 words
       const anchorCount = words[0].length <= 4 ? Math.min(3, words.length) : Math.min(2, words.length);
       const anchor = words.slice(0, anchorCount).join(' ');
       const rest = words.slice(anchorCount).join(' ');
-      return `<strong class="anchor-word">${escapeHTML(anchor)}</strong> ${escapeHTML(rest)}`;
+      return `<strong class="anchor-word">${formatWordDisplay(anchor)}</strong> ${formatWordDisplay(rest)}`;
     }
 
-    // Generate a clean 2-sentence "Big Picture" summary using extractive sentence scoring
-    function generateBigPicture(sentences) {
-      if (sentences.length <= 2) {
-        return sentences.join(' ');
-      }
+    // Extract tricky vocabulary words (8+ characters) so students can preview them
+    function extractVocabulary(text) {
+      const stopWords = new Set(['something','anything','everything','sometimes','therefore','however','although','through','between','because','different','important','following']);
+      const words = text.toLowerCase().match(/\b[a-z]{8,}\b/g) || [];
+      const unique = [];
+      const seen = new Set();
 
-      // Build word frequency map (ignoring common stop words)
+      for (const w of words) {
+        if (!seen.has(w) && !stopWords.has(w)) {
+          seen.add(w);
+          unique.push(w);
+        }
+        if (unique.length >= 6) break;
+      }
+      return unique;
+    }
+
+    // Speak a single vocabulary word when clicked
+    function speakSingleWord(word) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(word);
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Generate 2-sentence Big Picture summary
+    function generateBigPicture(sentences) {
+      if (sentences.length <= 2) return sentences.join(' ');
       const stopWords = new Set(['the','and','is','in','to','of','a','for','that','as','with','on','are','by','this','be','or','from','an','at','which','it','can','into','also']);
       const freq = {};
       
       sentences.forEach(s => {
         s.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).forEach(w => {
-          if (w.length > 3 && !stopWords.has(w)) {
-            freq[w] = (freq[w] || 0) + 1;
-          }
+          if (w.length > 3 && !stopWords.has(w)) freq[w] = (freq[w] || 0) + 1;
         });
       });
 
-      // Score sentences based on key term density + positional weight
       const scored = sentences.map((s, idx) => {
         const words = s.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/);
         let score = words.reduce((sum, w) => sum + (freq[w] || 0), 0) / Math.max(words.length, 1);
-        if (idx === 0) score *= 1.35; // First sentence usually introduces the core topic
+        if (idx === 0) score *= 1.35;
         return { s, idx, score };
       });
 
-      // Pick top 2 sentences and preserve original reading order
-      const topTwo = scored
+      return scored
         .sort((a, b) => b.score - a.score)
         .slice(0, 2)
         .sort((a, b) => a.idx - b.idx)
-        .map(item => item.s);
-
-      return topTwo.join(' ');
+        .map(item => item.s)
+        .join(' ');
     }
 
     function escapeHTML(str) {
@@ -491,24 +809,42 @@
     function processText() {
       const raw = inputText.value.trim();
       if (!raw) return;
+      lastRawText = raw;
+      stopSpeech();
 
       const sentences = splitIntoSentences(raw);
       const summary = generateBigPicture(sentences);
+      const vocab = extractVocabulary(raw);
 
-      // Build "The Big Picture" block
+      // Calculate reading time
+      const wordCount = raw.split(/\s+/).length;
+      const mins = Math.max(1, Math.ceil(wordCount / 160));
+      readStats.textContent = `${wordCount} words • ~${mins} min read`;
+
+      // 1. The Big Picture
       let html = `
         <div class="big-picture-box">
           <span class="big-picture-label">The Big Picture</span>
-          <p>${escapeHTML(summary)}</p>
+          <p>${formatWordDisplay(summary)}</p>
         </div>
       `;
 
-      // Group remaining text into bite-sized 2-3 sentence visual blocks
+      // 2. Key Words to Know (Click to hear pronunciation)
+      if (vocab.length > 0) {
+        html += `
+          <div class="vocab-box">
+            <span class="vocab-label">Key Words (Click to hear)</span>
+            <div class="vocab-list">
+              ${vocab.map(w => `<button type="button" class="vocab-chip" data-word="${escapeHTML(w)}">${escapeHTML(syllabifyWord(w))}</button>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // 3. Bite-sized visual blocks
       const chunkSize = 2;
       for (let i = 0; i < sentences.length; i += chunkSize) {
         const chunk = sentences.slice(i, i + chunkSize);
-        
-        // If a chunk contains list-like transitions or 3+ short items, render as bullets
         const hasListCue = chunk.some(s => /^(first|second|third|additionally|furthermore|finally|next|subsequently|for example)/i.test(s));
         
         html += `<div class="chunk-card">`;
@@ -528,18 +864,77 @@
 
       outputContainer.innerHTML = html;
       copyBtn.style.display = 'inline-block';
+      readerSubbar.style.display = 'flex';
+
+      // Bind pronunciation click to vocab chips
+      outputContainer.querySelectorAll('.vocab-chip').forEach(chip => {
+        chip.addEventListener('click', () => speakSingleWord(chip.getAttribute('data-word')));
+      });
+
+      applyFocusView();
     }
+
+    // Text-to-Speech (Read Aloud block by block with highlighting)
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      speakBtn.style.display = 'inline-block';
+      stopSpeakBtn.style.display = 'none';
+      outputContainer.querySelectorAll('.chunk-card').forEach(c => c.classList.remove('speaking'));
+    }
+
+    speakBtn.addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) {
+        alert('Text-to-speech is not supported in this browser.');
+        return;
+      }
+
+      stopSpeech();
+      const cards = Array.from(outputContainer.querySelectorAll('.chunk-card')).filter(c => c.style.display !== 'none');
+      if (!cards.length) return;
+
+      speakBtn.style.display = 'none';
+      stopSpeakBtn.style.display = 'inline-block';
+
+      let index = 0;
+      function speakNextCard() {
+        if (index >= cards.length) {
+          stopSpeech();
+          return;
+        }
+        cards.forEach(c => c.classList.remove('speaking'));
+        const card = cards[index];
+        card.classList.add('speaking');
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        // Remove syllable dots before speaking so voice sounds natural
+        const cleanText = card.innerText.replace(/·/g, '');
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        utter.rate = parseFloat(speechRate.value);
+        utter.onend = () => {
+          index++;
+          speakNextCard();
+        };
+        utter.onerror = () => stopSpeech();
+        window.speechSynthesis.speak(utter);
+      }
+
+      speakNextCard();
+    });
+
+    stopSpeakBtn.addEventListener('click', stopSpeech);
 
     // Copy formatted plain text
     copyBtn.addEventListener('click', () => {
-      const text = outputContainer.innerText;
+      const text = outputContainer.innerText.replace(/·/g, '');
       navigator.clipboard.writeText(text).then(() => {
         copyToast.classList.add('show');
         setTimeout(() => copyToast.classList.remove('show'), 2000);
       });
     });
 
-    // Accessibility Toolbar Controls
+    // Theme, Font Size & Spacing Controls
     document.querySelectorAll('[data-theme-btn]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.remove('active'));

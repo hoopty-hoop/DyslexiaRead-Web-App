@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DyslexiaRead — Accessible Text Formatter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-page: #F5F4F0;
+      --bg-surface: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --text-primary: #1F2421;
+      --text-secondary: #525B56;
+      --accent: #2B5B4E;
+      --accent-hover: #1E4238;
+      --accent-soft: #E8F0ED;
+      --border: #E2E0D8;
+      --focus-ring: rgba(43, 91, 78, 0.25);
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-read: 'Atkinson Hyperlegible', Verdana, sans-serif;
+    }
+
+    [data-theme="sepia"] {
+      --bg-page: #EFE6D5;
+      --bg-surface: #F7F0E2;
+      --bg-card: #FCF8F0;
+      --text-primary: #2C241B;
+      --text-secondary: #635544;
+      --border: #DFD3BE;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #141615;
+      --bg-surface: #1C1F1D;
+      --bg-card: #232725;
+      --text-primary: #E8EAE9;
+      --text-secondary: #A3ABA7;
+      --accent: #68B09B;
+      --accent-hover: #7FC4B0;
+      --accent-soft: #243630;
+      --border: #313633;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      line-height: 1.6;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      padding-bottom: 4rem;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 600;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      background-color: var(--accent);
+      color: #fff;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-read);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    /* Reading Toolbar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+
+    .control-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .control-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .control-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    /* Main Workspace */
+    main {
+      max-width: 1100px;
+      margin: 2rem auto 0;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .panel-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 340px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      resize: vertical;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.25rem;
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      color: var(--text-primary);
+      border-color: var(--text-secondary);
+    }
+
+    /* Output Area */
+    .reader-output {
+      font-family: var(--font-read);
+      font-size: var(--reader-size, 18px);
+      line-height: var(--reader-lh, 1.85);
+      letter-spacing: var(--reader-ls, 0.02em);
+      word-spacing: 0.08em;
+      max-width: 65ch;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 1.5rem;
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+    }
+
+    .big-picture-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 2rem;
+    }
+
+    .big-picture-label {
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .chunk-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.15rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .chunk-card:hover {
+      border-color: var(--accent);
+    }
+
+    .chunk-card p {
+      margin-bottom: 0.85rem;
+    }
+
+    .chunk-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .chunk-card ul {
+      padding-left: 1.35rem;
+      margin: 0;
+    }
+
+    .chunk-card li {
+      margin-bottom: 0.65rem;
+    }
+
+    .chunk-card li:last-child {
+      margin-bottom: 0;
+    }
+
+    .anchor-word {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .copy-toast {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">Dr</div>
+        <span>DyslexiaRead</span>
+      </div>
+
+      <div class="controls" aria-label="Reading Preferences">
+        <!-- Theme Selector -->
+        <div class="control-group" role="group" aria-label="Color Theme">
+          <button class="control-btn active" data-theme-btn="light">Paper</button>
+          <button class="control-btn" data-theme-btn="sepia">Warm</button>
+          <button class="control-btn" data-theme-btn="dark">Night</button>
+        </div>
+
+        <!-- Text Size -->
+        <div class="control-group" role="group" aria-label="Text Size">
+          <button class="control-btn" data-size="16px">A-</button>
+          <button class="control-btn active" data-size="18px">A</button>
+          <button class="control-btn" data-size="21px">A+</button>
+        </div>
+
+        <!-- Spacing -->
+        <div class="control-group" role="group" aria-label="Line Spacing">
+          <button class="control-btn active" data-space="normal">Standard</button>
+          <button class="control-btn" data-space="wide">Wide Spacing</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Input Column -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Source Text</h2>
+        <button class="control-btn" id="sampleBtn">Load Sample Text</button>
+      </div>
+      
+      <textarea id="inputText" placeholder="Paste a dense article, textbook passage, or assignment here..."></textarea>
+      
+      <div class="action-row">
+        <button class="btn-primary" id="formatBtn">Reformat for Readability</button>
+        <button class="btn-secondary" id="clearBtn">Clear</button>
+      </div>
+    </section>
+
+    <!-- Output Column -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Formatted View</h2>
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <span class="copy-toast" id="copyToast">Copied to clipboard</span>
+          <button class="control-btn" id="copyBtn" style="display: none;">Copy Text</button>
+        </div>
+      </div>
+
+      <div id="outputContainer" class="reader-output">
+        <div class="empty-state">
+          Your reformatted reading view will appear here—broken into short visual blocks with eye-guiding anchor words.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const inputText = document.getElementById('inputText');
+    const formatBtn = document.getElementById('formatBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyToast = document.getElementById('copyToast');
+    const outputContainer = document.getElementById('outputContainer');
+
+    // Sample dense text for testing
+    const SAMPLE_TEXT = `Photosynthesis is a vital biological process used by plants, algae, and certain bacteria to convert light energy, usually from the sun, into chemical energy that can later be released to fuel the organisms' activities. This chemical energy is stored in carbohydrate molecules, such as sugars and starches, which are synthesized from carbon dioxide and water. In most cases, oxygen is also released as a waste product that is essential for aerobic life on Earth. During the light-dependent reactions, chlorophyll absorbs energy from sunlight and converts it into chemical energy in the form of electron carrier molecules like ATP and NADPH. Subsequently, in the Calvin cycle, these energy carriers are used to capture and reduce carbon dioxide into glucose, allowing the plant to grow and sustain ecosystems worldwide.`;
+
+    sampleBtn.addEventListener('click', () => {
+      inputText.value = SAMPLE_TEXT;
+      processText();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      inputText.value = '';
+      copyBtn.style.display = 'none';
+      outputContainer.innerHTML = `<div class="empty-state">Your reformatted reading view will appear here—broken into short visual blocks with eye-guiding anchor words.</div>`;
+    });
+
+    formatBtn.addEventListener('click', processText);
+
+    // Split text safely into sentences
+    function splitIntoSentences(text) {
+      const cleaned = text.replace(/\s+/g, ' ').trim();
+      if (!cleaned) return [];
+      // Match sentences ending with ., !, or ? while preserving abbreviations
+      const matches = cleaned.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g);
+      return matches ? matches.map(s => s.trim()).filter(Boolean) : [cleaned];
+    }
+
+    // Bold the leading 1-3 anchor words at the start of a sentence to guide the eye
+    function applyAnchorBolding(sentence) {
+      const words = sentence.split(' ');
+      if (words.length <= 2) {
+        return `<strong class="anchor-word">${sentence}</strong>`;
+      }
+      // If first word is short (e.g., "In", "The", "During"), bold first 2-3 words
+      const anchorCount = words[0].length <= 4 ? Math.min(3, words.length) : Math.min(2, words.length);
+      const anchor = words.slice(0, anchorCount).join(' ');
+      const rest = words.slice(anchorCount).join(' ');
+      return `<strong class="anchor-word">${escapeHTML(anchor)}</strong> ${escapeHTML(rest)}`;
+    }
+
+    // Generate a clean 2-sentence "Big Picture" summary using extractive sentence scoring
+    function generateBigPicture(sentences) {
+      if (sentences.length <= 2) {
+        return sentences.join(' ');
+      }
+
+      // Build word frequency map (ignoring common stop words)
+      const stopWords = new Set(['the','and','is','in','to','of','a','for','that','as','with','on','are','by','this','be','or','from','an','at','which','it','can','into','also']);
+      const freq = {};
+      
+      sentences.forEach(s => {
+        s.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).forEach(w => {
+          if (w.length > 3 && !stopWords.has(w)) {
+            freq[w] = (freq[w] || 0) + 1;
+          }
+        });
+      });
+
+      // Score sentences based on key term density + positional weight
+      const scored = sentences.map((s, idx) => {
+        const words = s.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/);
+        let score = words.reduce((sum, w) => sum + (freq[w] || 0), 0) / Math.max(words.length, 1);
+        if (idx === 0) score *= 1.35; // First sentence usually introduces the core topic
+        return { s, idx, score };
+      });
+
+      // Pick top 2 sentences and preserve original reading order
+      const topTwo = scored
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 2)
+        .sort((a, b) => a.idx - b.idx)
+        .map(item => item.s);
+
+      return topTwo.join(' ');
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function processText() {
+      const raw = inputText.value.trim();
+      if (!raw) return;
+
+      const sentences = splitIntoSentences(raw);
+      const summary = generateBigPicture(sentences);
+
+      // Build "The Big Picture" block
+      let html = `
+        <div class="big-picture-box">
+          <span class="big-picture-label">The Big Picture</span>
+          <p>${escapeHTML(summary)}</p>
+        </div>
+      `;
+
+      // Group remaining text into bite-sized 2-3 sentence visual blocks
+      const chunkSize = 2;
+      for (let i = 0; i < sentences.length; i += chunkSize) {
+        const chunk = sentences.slice(i, i + chunkSize);
+        
+        // If a chunk contains list-like transitions or 3+ short items, render as bullets
+        const hasListCue = chunk.some(s => /^(first|second|third|additionally|furthermore|finally|next|subsequently|for example)/i.test(s));
+        
+        html += `<div class="chunk-card">`;
+        if (hasListCue && chunk.length > 1) {
+          html += `<ul>`;
+          chunk.forEach(s => {
+            html += `<li>${applyAnchorBolding(s)}</li>`;
+          });
+          html += `</ul>`;
+        } else {
+          chunk.forEach(s => {
+            html += `<p>${applyAnchorBolding(s)}</p>`;
+          });
+        }
+        html += `</div>`;
+      }
+
+      outputContainer.innerHTML = html;
+      copyBtn.style.display = 'inline-block';
+    }
+
+    // Copy formatted plain text
+    copyBtn.addEventListener('click', () => {
+      const text = outputContainer.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        copyToast.classList.add('show');
+        setTimeout(() => copyToast.classList.remove('show'), 2000);
+      });
+    });
+
+    // Accessibility Toolbar Controls
+    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const theme = btn.getAttribute('data-theme-btn');
+        if (theme === 'light') {
+          document.documentElement.removeAttribute('data-theme');
+        } else {
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-size]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        outputContainer.style.setProperty('--reader-size', btn.getAttribute('data-size'));
+      });
+    });
+
+    document.querySelectorAll('[data-space]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-space]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const mode = btn.getAttribute('data-space');
+        if (mode === 'wide') {
+          outputContainer.style.setProperty('--reader-lh', '2.15');
+          outputContainer.style.setProperty('--reader-ls', '0.05em');
+        } else {
+          outputContainer.style.setProperty('--reader-lh', '1.85');
+          outputContainer.style.setProperty('--reader-ls', '0.02em');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

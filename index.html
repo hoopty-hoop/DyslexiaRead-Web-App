@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DyslexiaRead — Student Reading Studio</title>
+  <title>DyslexiaRead Studio — Accessible Learning Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   
+  <!-- Client-side PDF & Image OCR Libraries (Free, No API Key Required) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
   <style>
     :root {
       --bg-page: #F5F4F0;
@@ -22,6 +26,10 @@
       --focus-ring: rgba(43, 91, 78, 0.25);
       --ruler-bg: rgba(43, 91, 78, 0.08);
       --ruler-border: rgba(43, 91, 78, 0.35);
+      --correct-bg: #E3F3EC;
+      --correct-border: #2B7A5B;
+      --wrong-bg: #FBEAEA;
+      --wrong-border: #B83B3B;
       --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-read: 'Atkinson Hyperlegible', Verdana, sans-serif;
     }
@@ -37,6 +45,20 @@
       --ruler-border: rgba(140, 98, 57, 0.35);
     }
 
+    [data-theme="mint"] {
+      --bg-page: #EAF2F0;
+      --bg-surface: #F2F7F5;
+      --bg-card: #FFFFFF;
+      --text-primary: #19332D;
+      --text-secondary: #4A6B63;
+      --accent: #1F6F5C;
+      --accent-hover: #164F42;
+      --accent-soft: #D5EBE5;
+      --border: #CCE0DB;
+      --ruler-bg: rgba(31, 111, 92, 0.08);
+      --ruler-border: rgba(31, 111, 92, 0.35);
+    }
+
     [data-theme="dark"] {
       --bg-page: #141615;
       --bg-surface: #1C1F1D;
@@ -49,6 +71,14 @@
       --border: #313633;
       --ruler-bg: rgba(104, 176, 155, 0.12);
       --ruler-border: rgba(104, 176, 155, 0.4);
+      --correct-bg: #1E382E;
+      --correct-border: #52B788;
+      --wrong-bg: #3D2222;
+      --wrong-border: #E06C6C;
+    }
+
+    [data-font="lexend"] {
+      --font-read: 'Lexend', sans-serif;
     }
 
     * {
@@ -66,7 +96,7 @@
       padding-bottom: 5rem;
     }
 
-    /* Reading Ruler */
+    /* Reading Ruler Overlay */
     #readingRuler {
       position: fixed;
       left: 0;
@@ -81,18 +111,112 @@
       transform: translateY(-50%);
     }
 
-    /* Header */
+    /* Views System */
+    .view-section {
+      display: none;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    /* Landing / Home Page */
+    .landing-hero {
+      max-width: 900px;
+      margin: 4rem auto 2rem;
+      padding: 0 1.5rem;
+      text-align: center;
+    }
+
+    .landing-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.85rem;
+      border-radius: 20px;
+      margin-bottom: 1rem;
+    }
+
+    .landing-hero h1 {
+      font-size: 2.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .landing-hero p {
+      font-size: 1.12rem;
+      color: var(--text-secondary);
+      max-width: 620px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .cards-grid {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .feature-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* App Workspace Header */
     header {
       background-color: var(--bg-surface);
       border-bottom: 1px solid var(--border);
-      padding: 0.9rem 1.5rem;
+      padding: 0.85rem 1.5rem;
       position: sticky;
       top: 0;
       z-index: 20;
     }
 
     .header-inner {
-      max-width: 1180px;
+      max-width: 1240px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -107,7 +231,7 @@
       gap: 0.65rem;
       font-weight: 600;
       font-size: 1.1rem;
-      letter-spacing: -0.01em;
+      cursor: pointer;
     }
 
     .brand-icon {
@@ -123,12 +247,12 @@
       font-size: 0.95rem;
     }
 
-    /* Reading Toolbar */
+    /* Controls Bar */
     .controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
 
     .control-group {
@@ -189,18 +313,18 @@
       font-weight: 600;
     }
 
-    /* Main Workspace */
+    /* Main App Layout */
     main {
-      max-width: 1180px;
+      max-width: 1240px;
       margin: 1.75rem auto 0;
       padding: 0 1.5rem;
       display: grid;
-      grid-template-columns: 1fr 1.35fr;
+      grid-template-columns: 1fr 1.4fr;
       gap: 1.75rem;
       align-items: start;
     }
 
-    @media (max-width: 920px) {
+    @media (max-width: 960px) {
       main {
         grid-template-columns: 1fr;
       }
@@ -230,14 +354,85 @@
       color: var(--text-secondary);
     }
 
-    .input-tools {
+    /* Dropzone / Upload Strip */
+    .upload-dropzone {
+      border: 1.5px dashed var(--border);
+      background: var(--bg-card);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.9rem;
       display: flex;
-      gap: 0.4rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .upload-dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .upload-info {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .upload-info strong {
+      color: var(--text-primary);
+      display: block;
+      font-weight: 600;
+    }
+
+    .upload-btn-label {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .upload-btn-label:hover {
+      border-color: var(--accent);
+    }
+
+    /* OCR / PDF Extraction Progress */
+    .extraction-status {
+      display: none;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(0,0,0,0.08);
+      border-radius: 4px;
+      margin-top: 0.5rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
     }
 
     textarea {
       width: 100%;
-      min-height: 320px;
+      min-height: 260px;
       background: var(--bg-card);
       color: var(--text-primary);
       border: 1px solid var(--border);
@@ -297,7 +492,7 @@
       border-color: var(--text-secondary);
     }
 
-    /* Audio & Focus Sub-bar */
+    /* Subbar (Audio & Sprint Timer) */
     .reader-subbar {
       display: none;
       flex-wrap: wrap;
@@ -311,7 +506,7 @@
       margin-bottom: 1.25rem;
     }
 
-    .audio-controls {
+    .audio-controls, .timer-controls {
       display: flex;
       align-items: center;
       gap: 0.4rem;
@@ -428,25 +623,89 @@
       margin-bottom: 0;
     }
 
-    .chunk-card ul {
-      padding-left: 1.35rem;
-      margin: 0;
-    }
-
-    .chunk-card li {
-      margin-bottom: 0.6rem;
-    }
-
-    .chunk-card li:last-child {
-      margin-bottom: 0;
-    }
-
     .anchor-word {
       font-weight: 700;
       color: var(--text-primary);
     }
 
-    /* Step-by-Step Focus Nav */
+    .bionic-bold {
+      font-weight: 700;
+    }
+
+    /* Comprehension Quiz Section */
+    .quiz-section {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-ui);
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .quiz-question {
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .quiz-opt-btn {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .quiz-opt-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      font-weight: 600;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      opacity: 0.85;
+    }
+
+    /* Focus Mode Step Nav */
     .focus-nav {
       display: none;
       align-items: center;
@@ -481,116 +740,201 @@
   <!-- Reading Ruler Overlay -->
   <div id="readingRuler" aria-hidden="true"></div>
 
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon">Dr</div>
-        <span>DyslexiaRead</span>
+  <!-- VIEW 1: LANDING / HOME PAGE -->
+  <section id="homeView" class="view-section active">
+    <div class="landing-hero">
+      <span class="landing-badge">Universal Accessibility Studio</span>
+      <h1>Read & Learn Without Barriers</h1>
+      <p>Upload a worksheet PDF, snap a photo of a textbook page, or paste text to break reading into calm, structured blocks with built-in audio and comprehension checks.</p>
+    </div>
+
+    <div class="cards-grid">
+      <div class="feature-card" data-mode="dyslexia">
+        <div class="card-icon">Aa</div>
+        <h3>Dyslexia & Clarity Mode</h3>
+        <p>Breaks dense text into short visual chunks with syllable splitting, anchor word bolding, and Lexend reading fonts.</p>
       </div>
 
-      <div class="controls" aria-label="Reading Preferences">
-        <!-- Theme Selector -->
-        <div class="control-group" role="group" aria-label="Color Theme">
-          <button class="control-btn active" data-theme-btn="light">Paper</button>
-          <button class="control-btn" data-theme-btn="sepia">Warm</button>
-          <button class="control-btn" data-theme-btn="dark">Night</button>
-        </div>
+      <div class="feature-card" data-mode="focus">
+        <div class="card-icon">⏱</div>
+        <h3>ADHD & Focus Sprint</h3>
+        <p>Use step-by-step single card progression, built-in reading timers, and quick comprehension checks to stay engaged.</p>
+      </div>
 
-        <!-- Text Size -->
-        <div class="control-group" role="group" aria-label="Text Size">
-          <button class="control-btn" data-size="16px">A-</button>
-          <button class="control-btn active" data-size="18px">A</button>
-          <button class="control-btn" data-size="21px">A+</button>
-        </div>
-
-        <!-- Spacing -->
-        <div class="control-group" role="group" aria-label="Line Spacing">
-          <button class="control-btn active" data-space="normal">Standard</button>
-          <button class="control-btn" data-space="wide">Wide</button>
-        </div>
-
-        <!-- Student Aid Toggles -->
-        <button class="toggle-pill" id="rulerToggle" title="Highlight the line your cursor is on">Line Ruler</button>
-        <button class="toggle-pill" id="syllableToggle" title="Break long words into syllables">Syllables</button>
-        <button class="toggle-pill" id="focusToggle" title="Read one block at a time">Step-by-Step</button>
+      <div class="feature-card" data-mode="fatigue">
+        <div class="card-icon">👁</div>
+        <h3>Visual Fatigue Protection</h3>
+        <p>Switch instantly between low-glare paper tones, warm sepia, calming mint, or high-contrast night modes.</p>
       </div>
     </div>
-  </header>
+  </section>
 
-  <main>
-    <!-- Input Column -->
-    <section class="panel">
-      <div class="panel-header">
-        <h2 class="panel-title">Homework / Article</h2>
-        <div class="input-tools">
-          <label class="control-btn" for="fileUpload" style="cursor:pointer;">Upload .txt</label>
-          <input type="file" id="fileUpload" accept=".txt" style="display:none;">
-          <button class="control-btn" id="sampleBtn">Sample</button>
+  <!-- VIEW 2: APP WORKSPACE -->
+  <section id="appView" class="view-section">
+    <header>
+      <div class="header-inner">
+        <div class="brand" id="backHomeBtn" title="Back to Home">
+          <div class="brand-icon">Dr</div>
+          <span>DyslexiaRead Studio</span>
+        </div>
+
+        <div class="controls" aria-label="Reading Preferences">
+          <!-- Theme Selector -->
+          <div class="control-group" role="group" aria-label="Color Theme">
+            <button class="control-btn active" data-theme-btn="light">Paper</button>
+            <button class="control-btn" data-theme-btn="sepia">Warm</button>
+            <button class="control-btn" data-theme-btn="mint">Mint</button>
+            <button class="control-btn" data-theme-btn="dark">Night</button>
+          </div>
+
+          <!-- Font Family Selector -->
+          <div class="control-group" role="group" aria-label="Font Style">
+            <button class="control-btn active" data-font-btn="standard">Sans</button>
+            <button class="control-btn" data-font-btn="lexend">Lexend</button>
+          </div>
+
+          <!-- Text Size -->
+          <div class="control-group" role="group" aria-label="Text Size">
+            <button class="control-btn" data-size="16px">A-</button>
+            <button class="control-btn active" data-size="18px">A</button>
+            <button class="control-btn" data-size="22px">A+</button>
+          </div>
+
+          <!-- Student Toggles -->
+          <button class="toggle-pill" id="rulerToggle">Line Ruler</button>
+          <button class="toggle-pill" id="bionicToggle">Bionic</button>
+          <button class="toggle-pill" id="syllableToggle">Syllables</button>
+          <button class="toggle-pill" id="focusToggle">Step-by-Step</button>
         </div>
       </div>
-      
-      <textarea id="inputText" placeholder="Paste a textbook chapter, story, or assignment here..."></textarea>
-      
-      <div class="action-row">
-        <button class="btn-primary" id="formatBtn">Reformat for Readability</button>
-        <button class="btn-secondary" id="clearBtn">Clear</button>
-      </div>
-    </section>
+    </header>
 
-    <!-- Output Column -->
-    <section class="panel">
-      <div class="panel-header">
-        <h2 class="panel-title">Student Reading View</h2>
-        <div style="display: flex; align-items: center; gap: 0.6rem;">
-          <span class="copy-toast" id="copyToast">Copied</span>
-          <button class="control-btn" id="copyBtn" style="display: none;">Copy Clean Text</button>
+    <main>
+      <!-- Input Column -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Source Material</h2>
+          <button class="control-btn" id="sampleBtn">Load Sample</button>
         </div>
-      </div>
 
-      <!-- Audio & Reading Time Subbar -->
-      <div class="reader-subbar" id="readerSubbar">
-        <div class="audio-controls">
-          <button class="control-btn active" id="speakBtn">Listen</button>
-          <button class="control-btn" id="stopSpeakBtn" style="display:none;">Stop</button>
-          <select id="speechRate" aria-label="Reading Speed" class="control-btn" style="border: 1px solid var(--border);">
-            <option value="0.8">0.8x Slow</option>
-            <option value="0.95" selected>1.0x Normal</option>
-            <option value="1.15">1.15x Fast</option>
-          </select>
+        <!-- File Dropzone for PDF, PNG, JPG, TXT -->
+        <div class="upload-dropzone" id="dropzone">
+          <div class="upload-info">
+            <strong>Scan Worksheet or Document</strong>
+            Supports PDF, JPG, PNG, or TXT files
+          </div>
+          <label class="upload-btn-label" for="fileUpload">Choose File</label>
+          <input type="file" id="fileUpload" accept=".txt,.pdf,.png,.jpg,.jpeg,image/png,image/jpeg,application/pdf" style="display:none;">
         </div>
-        <span class="read-stats" id="readStats">~1 min read</span>
-      </div>
 
-      <div id="outputContainer" class="reader-output">
-        <div class="empty-state">
-          Paste your reading assignment on the left to break it into short visual blocks, preview tricky vocabulary, and listen aloud.
+        <!-- Extraction Progress Bar -->
+        <div class="extraction-status" id="extractionStatus">
+          <span id="extractionLabel">Scanning document...</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="extractionProgress"></div>
+          </div>
         </div>
-      </div>
+        
+        <textarea id="inputText" placeholder="Paste text here, or upload a PDF / photo of your homework above..."></textarea>
+        
+        <div class="action-row">
+          <button class="btn-primary" id="formatBtn">Format & Build Quiz</button>
+          <button class="btn-secondary" id="clearBtn">Clear</button>
+        </div>
+      </section>
 
-      <!-- Focus Mode Navigation -->
-      <div class="focus-nav" id="focusNav">
-        <button class="btn-secondary" id="prevChunkBtn">Previous</button>
-        <span class="focus-counter" id="focusCounter">Block 1 of 4</span>
-        <button class="btn-primary" id="nextChunkBtn" style="flex:0 1 auto; padding: 0.6rem 1.2rem;">Next Block</button>
-      </div>
-    </section>
-  </main>
+      <!-- Output Column -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Accessible View</h2>
+          <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <span class="copy-toast" id="copyToast">Copied</span>
+            <button class="control-btn" id="copyBtn" style="display: none;">Copy Text</button>
+          </div>
+        </div>
+
+        <!-- Audio & Focus Sprint Subbar -->
+        <div class="reader-subbar" id="readerSubbar">
+          <div class="audio-controls">
+            <button class="control-btn active" id="speakBtn">Listen</button>
+            <button class="control-btn" id="stopSpeakBtn" style="display:none;">Stop</button>
+            <select id="speechRate" aria-label="Reading Speed" class="control-btn" style="border: 1px solid var(--border);">
+              <option value="0.8">0.8x Slow</option>
+              <option value="0.95" selected>1.0x Normal</option>
+              <option value="1.15">1.15x Fast</option>
+            </select>
+          </div>
+          <div class="timer-controls">
+            <button class="control-btn" id="startTimerBtn">⏱ 5m Sprint</button>
+            <span class="read-stats" id="timerDisplay"></span>
+          </div>
+        </div>
+
+        <div id="outputContainer" class="reader-output">
+          <div class="empty-state">
+            Upload a PDF, image, or paste your reading assignment on the left to begin.
+          </div>
+        </div>
+
+        <!-- Step-by-Step Focus Nav -->
+        <div class="focus-nav" id="focusNav">
+          <button class="btn-secondary" id="prevChunkBtn">Previous</button>
+          <span class="focus-counter" id="focusCounter">Block 1 of 4</span>
+          <button class="btn-primary" id="nextChunkBtn" style="flex:0 1 auto; padding: 0.6rem 1.2rem;">Next Block</button>
+        </div>
+      </section>
+    </main>
+  </section>
 
   <script>
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // Navigation Views
+    const homeView = document.getElementById('homeView');
+    const appView = document.getElementById('appView');
+    const backHomeBtn = document.getElementById('backHomeBtn');
+
+    document.querySelectorAll('.feature-card').forEach(card => {
+      card.addEventListener('click', () => {
+        homeView.classList.remove('active');
+        appView.classList.add('active');
+        const mode = card.getAttribute('data-mode');
+        if (mode === 'focus' && !focusMode) {
+          focusToggle.click();
+        } else if (mode === 'fatigue') {
+          document.querySelector('[data-theme-btn="sepia"]').click();
+        }
+      });
+    });
+
+    backHomeBtn.addEventListener('click', () => {
+      appView.classList.remove('active');
+      homeView.classList.add('active');
+    });
+
+    // App Logic Elements
     const inputText = document.getElementById('inputText');
     const formatBtn = document.getElementById('formatBtn');
     const clearBtn = document.getElementById('clearBtn');
     const sampleBtn = document.getElementById('sampleBtn');
     const fileUpload = document.getElementById('fileUpload');
+    const dropzone = document.getElementById('dropzone');
+    const extractionStatus = document.getElementById('extractionStatus');
+    const extractionLabel = document.getElementById('extractionLabel');
+    const extractionProgress = document.getElementById('extractionProgress');
+
     const copyBtn = document.getElementById('copyBtn');
     const copyToast = document.getElementById('copyToast');
     const outputContainer = document.getElementById('outputContainer');
     const readerSubbar = document.getElementById('readerSubbar');
-    const readStats = document.getElementById('readStats');
 
-    // Toggles & Controls
+    // Toggles
     const rulerToggle = document.getElementById('rulerToggle');
     const readingRuler = document.getElementById('readingRuler');
+    const bionicToggle = document.getElementById('bionicToggle');
     const syllableToggle = document.getElementById('syllableToggle');
     const focusToggle = document.getElementById('focusToggle');
     const focusNav = document.getElementById('focusNav');
@@ -598,30 +942,136 @@
     const nextChunkBtn = document.getElementById('nextChunkBtn');
     const focusCounter = document.getElementById('focusCounter');
 
-    // Audio Controls
+    // Audio & Timer
     const speakBtn = document.getElementById('speakBtn');
     const stopSpeakBtn = document.getElementById('stopSpeakBtn');
     const speechRate = document.getElementById('speechRate');
+    const startTimerBtn = document.getElementById('startTimerBtn');
+    const timerDisplay = document.getElementById('timerDisplay');
 
-    // State
+    let showBionic = false;
     let showSyllables = false;
     let focusMode = false;
     let currentFocusIndex = 0;
     let lastRawText = '';
+    let timerInterval = null;
 
     const SAMPLE_TEXT = `Photosynthesis is a vital biological process used by plants, algae, and certain bacteria to convert light energy, usually from the sun, into chemical energy that can later be released to fuel the organisms' activities. This chemical energy is stored in carbohydrate molecules, such as sugars and starches, which are synthesized from carbon dioxide and water. In most cases, oxygen is also released as a waste product that is essential for aerobic life on Earth. During the light-dependent reactions, chlorophyll absorbs energy from sunlight and converts it into chemical energy in the form of electron carrier molecules like ATP and NADPH. Subsequently, in the Calvin cycle, these energy carriers are used to capture and reduce carbon dioxide into glucose, allowing the plant to grow and sustain ecosystems worldwide.`;
 
-    // Upload .txt file
-    fileUpload.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        inputText.value = event.target.result;
-        processText();
-      };
-      reader.readAsText(file);
+    // Drag & Drop File Support
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
     });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files[0]) {
+        handleUploadedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileUpload.addEventListener('change', (e) => {
+      if (e.target.files[0]) {
+        handleUploadedFile(e.target.files[0]);
+      }
+    });
+
+    function updateProgress(label, percent) {
+      extractionStatus.style.display = 'block';
+      extractionLabel.textContent = label;
+      extractionProgress.style.width = `${percent}%`;
+    }
+
+    function hideProgress() {
+      setTimeout(() => {
+        extractionStatus.style.display = 'none';
+        extractionProgress.style.width = '0%';
+      }, 600);
+    }
+
+    async function handleUploadedFile(file) {
+      const fileType = file.type;
+      const fileName = file.name.toLowerCase();
+
+      try {
+        // 1. Plain Text File
+        if (fileType === 'text/plain' || fileName.endsWith('.txt')) {
+          const text = await file.text();
+          inputText.value = text;
+          processText();
+          return;
+        }
+
+        // 2. PDF Document
+        if (fileType === 'application/pdf' || fileName.endsWith('.pdf')) {
+          updateProgress('Loading PDF document...', 15);
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          let fullText = '';
+
+          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const pct = Math.round((pageNum / pdf.numPages) * 90);
+            updateProgress(`Reading page ${pageNum} of ${pdf.numPages}...`, pct);
+            const page = await pdf.getPage(pageNum);
+            const content = await page.getTextContent();
+            const pageStrings = content.items.map(item => item.str);
+            fullText += pageStrings.join(' ') + '\n\n';
+          }
+
+          if (!fullText.trim()) {
+            updateProgress('Scanned PDF detected. Running image OCR on Page 1...', 40);
+            const page = await pdf.getPage(1);
+            const viewport = page.getViewport({ scale: 1.8 });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+            const ocrText = await runImageOCR(canvas);
+            inputText.value = ocrText;
+          } else {
+            inputText.value = fullText.trim();
+          }
+
+          updateProgress('Done!', 100);
+          hideProgress();
+          processText();
+          return;
+        }
+
+        // 3. JPG / PNG Image OCR
+        if (fileType.startsWith('image/') || /\.(png|jpe?g)$/i.test(fileName)) {
+          const extracted = await runImageOCR(file);
+          inputText.value = extracted;
+          updateProgress('Image text extracted!', 100);
+          hideProgress();
+          processText();
+          return;
+        }
+
+        alert('Unsupported file type. Please upload a PDF, JPG, PNG, or TXT file.');
+      } catch (err) {
+        console.error(err);
+        updateProgress('Could not extract text from file. Try a clearer image or paste text directly.', 100);
+        hideProgress();
+      }
+    }
+
+    async function runImageOCR(imageSource) {
+      updateProgress('Initializing text scanner...', 10);
+      const worker = await Tesseract.createWorker('eng', 1, {
+        logger: m => {
+          if (m.status === 'recognizing text') {
+            const pct = Math.round(20 + m.progress * 75);
+            updateProgress(`Scanning text from image (${Math.round(m.progress * 100)}%)...`, pct);
+          }
+        }
+      });
+      const { data: { text } } = await worker.recognize(imageSource);
+      await worker.terminate();
+      return text.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
 
     sampleBtn.addEventListener('click', () => {
       inputText.value = SAMPLE_TEXT;
@@ -630,12 +1080,14 @@
 
     clearBtn.addEventListener('click', () => {
       stopSpeech();
+      stopTimer();
       inputText.value = '';
       lastRawText = '';
+      fileUpload.value = '';
       copyBtn.style.display = 'none';
       readerSubbar.style.display = 'none';
       focusNav.style.display = 'none';
-      outputContainer.innerHTML = `<div class="empty-state">Paste your reading assignment on the left to break it into short visual blocks, preview tricky vocabulary, and listen aloud.</div>`;
+      outputContainer.innerHTML = `<div class="empty-state">Upload a PDF, image, or paste your reading assignment on the left to begin.</div>`;
     });
 
     formatBtn.addEventListener('click', () => {
@@ -643,7 +1095,7 @@
       processText();
     });
 
-    // Reading Ruler tracking
+    // Ruler
     rulerToggle.addEventListener('click', () => {
       const active = rulerToggle.classList.toggle('active');
       readingRuler.style.display = active ? 'block' : 'none';
@@ -655,19 +1107,17 @@
       }
     });
 
-    document.addEventListener('touchmove', (e) => {
-      if (rulerToggle.classList.contains('active') && e.touches[0]) {
-        readingRuler.style.top = `${e.touches[0].clientY}px`;
-      }
-    }, { passive: true });
+    // Bionic & Syllable Toggles
+    bionicToggle.addEventListener('click', () => {
+      showBionic = bionicToggle.classList.toggle('active');
+      if (lastRawText) processText();
+    });
 
-    // Syllable Toggle
     syllableToggle.addEventListener('click', () => {
       showSyllables = syllableToggle.classList.toggle('active');
       if (lastRawText) processText();
     });
 
-    // Focus Mode (Step-by-Step) Toggle
     focusToggle.addEventListener('click', () => {
       focusMode = focusToggle.classList.toggle('active');
       currentFocusIndex = 0;
@@ -708,26 +1158,33 @@
       nextChunkBtn.disabled = currentFocusIndex === cards.length - 1;
     }
 
-    // Syllable Splitter for longer words (7+ letters)
+    // Text formatting transformations
     function syllabifyWord(word) {
       if (word.length < 7) return word;
-      const syllableRegex = /[^aeiouy]*[aeiouy]+(?:[^aeiouy](?=[^aeiouy]))?/gi;
-      const parts = word.match(syllableRegex);
-      if (!parts || parts.length <= 1) return word;
-      return parts.join('·');
+      const regex = /[^aeiouy]*[aeiouy]+(?:[^aeiouy](?=[^aeiouy]))?/gi;
+      const parts = word.match(regex);
+      return parts && parts.length > 1 ? parts.join('·') : word;
     }
 
-    function formatWordDisplay(text) {
-      if (!showSyllables) return escapeHTML(text);
+    function applyWordTransformations(text) {
       return text.split(/(\b[a-zA-Z]+\b)/g).map(token => {
-        if (/^[a-zA-Z]{7,}$/.test(token)) {
-          return escapeHTML(syllabifyWord(token));
+        if (!/^[a-zA-Z]+$/.test(token)) return escapeHTML(token);
+        
+        let processed = token;
+        if (showSyllables && token.length >= 7) {
+          processed = syllabifyWord(token);
         }
-        return escapeHTML(token);
+
+        if (showBionic && token.length > 1) {
+          const mid = Math.ceil(token.length / 2);
+          const boldPart = token.slice(0, mid);
+          const restPart = token.slice(mid);
+          return `<span class="bionic-bold">${escapeHTML(boldPart)}</span>${escapeHTML(restPart)}`;
+        }
+        return escapeHTML(processed);
       }).join('');
     }
 
-    // Split text safely into sentences
     function splitIntoSentences(text) {
       const cleaned = text.replace(/\s+/g, ' ').trim();
       if (!cleaned) return [];
@@ -735,25 +1192,22 @@
       return matches ? matches.map(s => s.trim()).filter(Boolean) : [cleaned];
     }
 
-    // Bold leading anchor words
     function applyAnchorBolding(sentence) {
       const words = sentence.split(' ');
       if (words.length <= 2) {
-        return `<strong class="anchor-word">${formatWordDisplay(sentence)}</strong>`;
+        return `<strong class="anchor-word">${applyWordTransformations(sentence)}</strong>`;
       }
       const anchorCount = words[0].length <= 4 ? Math.min(3, words.length) : Math.min(2, words.length);
       const anchor = words.slice(0, anchorCount).join(' ');
       const rest = words.slice(anchorCount).join(' ');
-      return `<strong class="anchor-word">${formatWordDisplay(anchor)}</strong> ${formatWordDisplay(rest)}`;
+      return `<strong class="anchor-word">${applyWordTransformations(anchor)}</strong> ${applyWordTransformations(rest)}`;
     }
 
-    // Extract tricky vocabulary words (8+ characters) so students can preview them
     function extractVocabulary(text) {
       const stopWords = new Set(['something','anything','everything','sometimes','therefore','however','although','through','between','because','different','important','following']);
       const words = text.toLowerCase().match(/\b[a-z]{8,}\b/g) || [];
       const unique = [];
       const seen = new Set();
-
       for (const w of words) {
         if (!seen.has(w) && !stopWords.has(w)) {
           seen.add(w);
@@ -764,7 +1218,6 @@
       return unique;
     }
 
-    // Speak a single vocabulary word when clicked
     function speakSingleWord(word) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
@@ -773,31 +1226,79 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // Generate 2-sentence Big Picture summary
     function generateBigPicture(sentences) {
       if (sentences.length <= 2) return sentences.join(' ');
-      const stopWords = new Set(['the','and','is','in','to','of','a','for','that','as','with','on','are','by','this','be','or','from','an','at','which','it','can','into','also']);
-      const freq = {};
-      
-      sentences.forEach(s => {
-        s.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).forEach(w => {
-          if (w.length > 3 && !stopWords.has(w)) freq[w] = (freq[w] || 0) + 1;
-        });
+      return sentences.slice(0, 2).join(' ');
+    }
+
+    // Automatic Comprehension Quiz Generator
+    function buildComprehensionQuiz(sentences, rawText) {
+      const stopWords = new Set(['about','after','again','against','almost','along','already','always','another','around','because','before','being','between','both','could','during','each','either','enough','every','first','found','from','further','having','hence','here','however','into','just','least','less','like','likely','made','make','many','might','more','most','much','must','neither','never','next','often','only','other','ought','over','perhaps','rather','said','same','several','shall','should','since','some','still','such','than','that','their','them','then','there','therefore','these','they','this','those','though','through','thus','together','under','until','upon','very','well','were','what','when','where','whether','which','while','with','within','without','would']);
+
+      // Pool of candidate keywords from the passage
+      const allWords = Array.from(new Set(
+        (rawText.match(/\b[a-zA-Z]{5,}\b/g) || [])
+          .map(w => w.toLowerCase())
+          .filter(w => !stopWords.has(w))
+      ));
+
+      if (allWords.length < 4 || sentences.length < 2) return '';
+
+      const questions = [];
+      const usedSentences = new Set();
+
+      // Pick up to 3 sentences with strong content words
+      for (let i = 0; i < sentences.length && questions.length < 3; i++) {
+        if (usedSentences.has(i)) continue;
+        const s = sentences[i];
+        const candidates = (s.match(/\b[a-zA-Z]{5,}\b/g) || [])
+          .filter(w => !stopWords.has(w.toLowerCase()));
+
+        if (candidates.length === 0) continue;
+
+        // Pick the longest meaningful word in the sentence as the blank target
+        const answer = candidates.sort((a, b) => b.length - a.length)[0];
+        const blankedSentence = s.replace(new RegExp(`\\b${answer}\\b`), '________');
+
+        // Pick 3 distractors from other words in the passage
+        const distractors = allWords
+          .filter(w => w !== answer.toLowerCase())
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3)
+          .map(w => /^[A-Z]/.test(answer) ? w.charAt(0).toUpperCase() + w.slice(1) : w);
+
+        if (distractors.length < 2) continue;
+
+        const options = [answer, ...distractors].sort(() => Math.random() - 0.5);
+        questions.push({ prompt: blankedSentence, answer, options });
+        usedSentences.add(i);
+      }
+
+      if (questions.length === 0) return '';
+
+      let quizHTML = `
+        <div class="quiz-section">
+          <div class="quiz-header">
+            <span class="quiz-title">Quick Comprehension Check</span>
+            <button type="button" class="control-btn" id="regenQuizBtn">New Questions</button>
+          </div>
+      `;
+
+      questions.forEach((q, qIdx) => {
+        quizHTML += `
+          <div class="quiz-card" data-q="${qIdx}">
+            <div class="quiz-question">${qIdx + 1}. ${escapeHTML(q.prompt)}</div>
+            <div class="quiz-options">
+              ${q.options.map(opt => `
+                <button type="button" class="quiz-opt-btn" data-correct="${opt === q.answer}">${escapeHTML(opt)}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
       });
 
-      const scored = sentences.map((s, idx) => {
-        const words = s.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/);
-        let score = words.reduce((sum, w) => sum + (freq[w] || 0), 0) / Math.max(words.length, 1);
-        if (idx === 0) score *= 1.35;
-        return { s, idx, score };
-      });
-
-      return scored
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 2)
-        .sort((a, b) => a.idx - b.idx)
-        .map(item => item.s)
-        .join(' ');
+      quizHTML += `</div>`;
+      return quizHTML;
     }
 
     function escapeHTML(str) {
@@ -816,24 +1317,17 @@
       const summary = generateBigPicture(sentences);
       const vocab = extractVocabulary(raw);
 
-      // Calculate reading time
-      const wordCount = raw.split(/\s+/).length;
-      const mins = Math.max(1, Math.ceil(wordCount / 160));
-      readStats.textContent = `${wordCount} words • ~${mins} min read`;
-
-      // 1. The Big Picture
       let html = `
         <div class="big-picture-box">
           <span class="big-picture-label">The Big Picture</span>
-          <p>${formatWordDisplay(summary)}</p>
+          <p>${applyWordTransformations(summary)}</p>
         </div>
       `;
 
-      // 2. Key Words to Know (Click to hear pronunciation)
       if (vocab.length > 0) {
         html += `
           <div class="vocab-box">
-            <span class="vocab-label">Key Words (Click to hear)</span>
+            <span class="vocab-label">Key Vocabulary (Click to Hear)</span>
             <div class="vocab-list">
               ${vocab.map(w => `<button type="button" class="vocab-chip" data-word="${escapeHTML(w)}">${escapeHTML(syllabifyWord(w))}</button>`).join('')}
             </div>
@@ -841,55 +1335,89 @@
         `;
       }
 
-      // 3. Bite-sized visual blocks
       const chunkSize = 2;
       for (let i = 0; i < sentences.length; i += chunkSize) {
         const chunk = sentences.slice(i, i + chunkSize);
-        const hasListCue = chunk.some(s => /^(first|second|third|additionally|furthermore|finally|next|subsequently|for example)/i.test(s));
-        
         html += `<div class="chunk-card">`;
-        if (hasListCue && chunk.length > 1) {
-          html += `<ul>`;
-          chunk.forEach(s => {
-            html += `<li>${applyAnchorBolding(s)}</li>`;
-          });
-          html += `</ul>`;
-        } else {
-          chunk.forEach(s => {
-            html += `<p>${applyAnchorBolding(s)}</p>`;
-          });
-        }
+        chunk.forEach(s => {
+          html += `<p>${applyAnchorBolding(s)}</p>`;
+        });
         html += `</div>`;
       }
+
+      // Append Comprehension Quiz
+      html += buildComprehensionQuiz(sentences, raw);
 
       outputContainer.innerHTML = html;
       copyBtn.style.display = 'inline-block';
       readerSubbar.style.display = 'flex';
 
-      // Bind pronunciation click to vocab chips
+      // Bind Vocabulary Pronunciation
       outputContainer.querySelectorAll('.vocab-chip').forEach(chip => {
         chip.addEventListener('click', () => speakSingleWord(chip.getAttribute('data-word')));
       });
 
+      // Bind Quiz Interactions
+      outputContainer.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const parent = btn.closest('.quiz-card');
+          const isCorrect = btn.getAttribute('data-correct') === 'true';
+          if (isCorrect) {
+            btn.classList.add('correct');
+            parent.querySelectorAll('.quiz-opt-btn').forEach(b => b.disabled = true);
+          } else {
+            btn.classList.add('wrong');
+            btn.disabled = true;
+          }
+        });
+      });
+
+      const regenBtn = document.getElementById('regenQuizBtn');
+      if (regenBtn) {
+        regenBtn.addEventListener('click', processText);
+      }
+
       applyFocusView();
     }
 
-    // Text-to-Speech (Read Aloud block by block with highlighting)
-    function stopSpeech() {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+    // Reading Sprint Timer
+    function stopTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      timerDisplay.textContent = '';
+      startTimerBtn.textContent = '⏱ 5m Sprint';
+    }
+
+    startTimerBtn.addEventListener('click', () => {
+      if (timerInterval) {
+        stopTimer();
+        return;
       }
+      let secondsLeft = 300;
+      startTimerBtn.textContent = 'Stop Timer';
+      
+      timerInterval = setInterval(() => {
+        const mins = Math.floor(secondsLeft / 60);
+        const secs = secondsLeft % 60;
+        timerDisplay.textContent = `${mins}:${secs < 10 ? '0' : ''}${secs} left`;
+        if (secondsLeft <= 0) {
+          stopTimer();
+          alert('Great job completing your reading sprint!');
+        }
+        secondsLeft--;
+      }, 1000);
+    });
+
+    // Text-to-Speech
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       speakBtn.style.display = 'inline-block';
       stopSpeakBtn.style.display = 'none';
       outputContainer.querySelectorAll('.chunk-card').forEach(c => c.classList.remove('speaking'));
     }
 
     speakBtn.addEventListener('click', () => {
-      if (!('speechSynthesis' in window)) {
-        alert('Text-to-speech is not supported in this browser.');
-        return;
-      }
-
+      if (!('speechSynthesis' in window)) return;
       stopSpeech();
       const cards = Array.from(outputContainer.querySelectorAll('.chunk-card')).filter(c => c.style.display !== 'none');
       if (!cards.length) return;
@@ -898,7 +1426,7 @@
       stopSpeakBtn.style.display = 'inline-block';
 
       let index = 0;
-      function speakNextCard() {
+      function speakNext() {
         if (index >= cards.length) {
           stopSpeech();
           return;
@@ -908,33 +1436,30 @@
         card.classList.add('speaking');
         card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
-        // Remove syllable dots before speaking so voice sounds natural
         const cleanText = card.innerText.replace(/·/g, '');
         const utter = new SpeechSynthesisUtterance(cleanText);
         utter.rate = parseFloat(speechRate.value);
-        utter.onend = () => {
-          index++;
-          speakNextCard();
-        };
+        utter.onend = () => { index++; speakNext(); };
         utter.onerror = () => stopSpeech();
         window.speechSynthesis.speak(utter);
       }
-
-      speakNextCard();
+      speakNext();
     });
 
     stopSpeakBtn.addEventListener('click', stopSpeech);
 
-    // Copy formatted plain text
     copyBtn.addEventListener('click', () => {
-      const text = outputContainer.innerText.replace(/·/g, '');
+      const clone = outputContainer.cloneNode(true);
+      const quizEl = clone.querySelector('.quiz-section');
+      if (quizEl) quizEl.remove();
+      const text = clone.innerText.replace(/·/g, '');
       navigator.clipboard.writeText(text).then(() => {
         copyToast.classList.add('show');
         setTimeout(() => copyToast.classList.remove('show'), 2000);
       });
     });
 
-    // Theme, Font Size & Spacing Controls
+    // Theme, Font & Size Controls
     document.querySelectorAll('[data-theme-btn]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.remove('active'));
@@ -948,26 +1473,24 @@
       });
     });
 
+    document.querySelectorAll('[data-font-btn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-font-btn]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const font = btn.getAttribute('data-font-btn');
+        if (font === 'lexend') {
+          document.documentElement.setAttribute('data-font', 'lexend');
+        } else {
+          document.documentElement.removeAttribute('data-font');
+        }
+      });
+    });
+
     document.querySelectorAll('[data-size]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         outputContainer.style.setProperty('--reader-size', btn.getAttribute('data-size'));
-      });
-    });
-
-    document.querySelectorAll('[data-space]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-space]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const mode = btn.getAttribute('data-space');
-        if (mode === 'wide') {
-          outputContainer.style.setProperty('--reader-lh', '2.15');
-          outputContainer.style.setProperty('--reader-ls', '0.05em');
-        } else {
-          outputContainer.style.setProperty('--reader-lh', '1.85');
-          outputContainer.style.setProperty('--reader-ls', '0.02em');
-        }
       });
     });
   </script>
